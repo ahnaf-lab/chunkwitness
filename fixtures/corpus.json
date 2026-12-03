@@ -1,0 +1,14 @@
+[
+  {
+    "doc_id": "doc-auth",
+    "text": "To reset your password open the account settings page and click forgot password. We will email you a reset link that expires after one hour. If the reset link has expired you must request a brand new one from the login screen. Two factor authentication codes are sent by text message to the phone number on file for your account. Lost access to your phone requires contacting support to regain entry into your account."
+  },
+  {
+    "doc_id": "doc-billing",
+    "text": "Refunds for annual subscriptions are issued within fourteen business days of the cancellation request. Monthly subscriptions can be cancelled at any time from the billing tab and the remaining days are not refunded. Invoices are generated automatically on the first day of every billing cycle and sent to the email address on your account. Disputed charges should be reported to support with the invoice number included so the finance team can investigate the transaction."
+  },
+  {
+    "doc_id": "doc-api",
+    "text": "The public API enforces a rate limit of sixty requests per minute per access token. Exceeding the limit returns an HTTP 429 response along with a retry after header measured in seconds. Burst traffic above the sustained limit is permitted for brief windows but sustained overuse will trigger a temporary suspension of the token. Rate limit headers showing remaining quota are included on every successful response from the gateway."
+  }
+]

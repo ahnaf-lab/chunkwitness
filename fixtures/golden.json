@@ -1,0 +1,42 @@
+{
+  "queries": [
+    {
+      "id": "q-reset-password",
+      "query": "How do I reset my forgotten password?",
+      "relevant_chunks": [
+        {"chunk_id": "doc-auth#0", "grade": 2},
+        {"chunk_id": "doc-auth#1", "grade": 1}
+      ]
+    },
+    {
+      "id": "q-refund-timing",
+      "query": "when are refunds issued for subscriptions",
+      "relevant_chunks": [
+        {"chunk_id": "doc-billing#0", "grade": 2}
+      ]
+    },
+    {
+      "id": "q-rate-limit",
+      "query": "what happens if I exceed the API rate limit",
+      "relevant_chunks": [
+        {"chunk_id": "doc-api#0", "grade": 2},
+        {"chunk_id": "doc-api#4", "grade": 1}
+      ]
+    },
+    {
+      "id": "q-lost-phone",
+      "query": "how do I regain account access if I lost my phone",
+      "relevant_chunks": [
+        {"chunk_id": "doc-auth#5", "grade": 2},
+        {"chunk_id": "doc-auth#3", "grade": 1}
+      ]
+    },
+    {
+      "id": "q-invoice-dispute",
+      "query": "finance team invoice dispute",
+      "relevant_chunks": [
+        {"chunk_id": "doc-billing#5", "grade": 1}
+      ]
+    }
+  ]
+}
