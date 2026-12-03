@@ -127,8 +127,10 @@ its test suite passes; nothing here is hand-verified beyond that gate.
   nDCG on `fixtures/golden.json` shows up immediately.
 - **Metrics** (LLM evaluation): `src/chunkwitness/metrics.py` — recall@k,
   MRR, and nDCG@k implemented directly against the golden-set relevance
-  grades, with `tests/test_metrics.py` checking each one against
-  hand-computed values.
+  grades, each rejecting a non-positive `k` or an empty gold set rather than
+  silently misbehaving (plain slicing on a negative `k` would otherwise trim
+  from the wrong end). `tests/test_metrics.py` checks each metric against
+  hand-computed values, including tie-breaking and truncation edge cases.
 - **Embeddings and vector search**: `src/chunkwitness/retrievers/embedding.py`,
   `embed` and `EmbeddingRetriever` — a from-scratch hashing-based embedding
   (the "hashing trick": tokens hashed into a fixed-size vector with a hashed
