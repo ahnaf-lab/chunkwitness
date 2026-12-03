@@ -9,9 +9,29 @@ from .corpus import load_documents
 from .eval import EvalReport, run_eval
 from .golden import load_golden_set
 from .retrievers.bm25 import BM25Retriever
+from .retrievers.embedding import EmbeddingRetriever
+from .retrievers.hybrid import HybridRetriever
+
+
+def _build_bm25(args: argparse.Namespace):
+    return BM25Retriever()
+
+
+def _build_embedding(args: argparse.Namespace):
+    return EmbeddingRetriever(dim=args.embedding_dim)
+
+
+def _build_hybrid(args: argparse.Namespace):
+    return HybridRetriever(
+        [BM25Retriever(), EmbeddingRetriever(dim=args.embedding_dim)],
+        rrf_k=args.rrf_k,
+    )
+
 
 RETRIEVER_FACTORIES = {
-    "bm25": BM25Retriever,
+    "bm25": _build_bm25,
+    "embedding": _build_embedding,
+    "hybrid": _build_hybrid,
 }
 
 
@@ -29,6 +49,14 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser.add_argument("--k", type=int, default=5, help="cutoff for recall@k and nDCG@k")
     eval_parser.add_argument("--chunk-size", type=int, default=120, help="chunk size in words")
     eval_parser.add_argument("--chunk-overlap", type=int, default=0, help="chunk overlap in words")
+    eval_parser.add_argument(
+        "--embedding-dim", type=int, default=256,
+        help="vector dimension for the hashing embedding retriever (and hybrid's embedding half)",
+    )
+    eval_parser.add_argument(
+        "--rrf-k", type=int, default=60,
+        help="reciprocal rank fusion smoothing constant for the hybrid retriever",
+    )
     eval_parser.add_argument("--json", action="store_true", help="emit JSON instead of a text report")
     return parser
 
@@ -76,7 +104,7 @@ def run_eval_command(args: argparse.Namespace) -> int:
     documents = load_documents(args.corpus)
     chunks = chunk_documents(documents, chunk_size=args.chunk_size, overlap=args.chunk_overlap)
     golden_set = load_golden_set(args.golden)
-    retriever = RETRIEVER_FACTORIES[args.retriever]()
+    retriever = RETRIEVER_FACTORIES[args.retriever](args)
     report = run_eval(chunks, golden_set, retriever, k=args.k, retriever_name=args.retriever)
 
     if args.json:

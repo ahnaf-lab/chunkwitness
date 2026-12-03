@@ -6,9 +6,9 @@ and it scores the retriever with recall@k, MRR, and nDCG — reporting exactly
 which gold chunk was missed on each query and where it actually ranked.
 
 This is an early milestone: the golden-set format, a from-scratch chunker,
-and a from-scratch BM25 retriever are implemented and run end to end on a
-fixture corpus. Embedding-based retrieval, hybrid fusion, and the HTML report
-are not built yet.
+a from-scratch BM25 retriever, a from-scratch hashing-based embedding
+retriever, and hybrid rank fusion of the two are implemented and run end to
+end on a fixture corpus. The HTML report is not built yet.
 
 ## Install
 
@@ -42,6 +42,27 @@ recall@k / MRR / nDCG@k, plus any gold chunk that fell outside the top `k`
 (and the rank it actually landed at, or "not retrieved at all").
 
 Add `--json` to get the same report as structured JSON instead of text.
+
+### Retrievers
+
+`--retriever` selects one of three from-scratch implementations:
+
+- `bm25` (default) — lexical Okapi BM25, in `src/chunkwitness/retrievers/bm25.py`.
+- `embedding` — a hashing-based embedding cosine retriever, in
+  `src/chunkwitness/retrievers/embedding.py`. Every chunk and query is hashed
+  into a fixed-size dense vector (the "hashing trick"; no external model or
+  training step) and ranked by cosine similarity. `--embedding-dim` controls
+  the vector dimension (default 256).
+- `hybrid` — fuses the `bm25` and `embedding` rankings with Reciprocal Rank
+  Fusion, in `src/chunkwitness/retrievers/hybrid.py`. BM25 scores and cosine
+  similarities aren't on comparable scales, so the fusion combines each
+  chunk's *rank* in each list rather than its raw score. `--rrf-k` controls
+  the fusion's rank-damping constant (default 60).
+
+```sh
+chunkwitness eval --corpus fixtures/corpus.json --golden fixtures/golden.json \
+  --retriever hybrid --k 3 --chunk-size 15 --chunk-overlap 3 --embedding-dim 256
+```
 
 ### Corpus format
 
@@ -108,9 +129,19 @@ its test suite passes; nothing here is hand-verified beyond that gate.
   MRR, and nDCG@k implemented directly against the golden-set relevance
   grades, with `tests/test_metrics.py` checking each one against
   hand-computed values.
+- **Embeddings and vector search**: `src/chunkwitness/retrievers/embedding.py`,
+  `embed` and `EmbeddingRetriever` — a from-scratch hashing-based embedding
+  (the "hashing trick": tokens hashed into a fixed-size vector with a hashed
+  sign bit, then L2-normalized) with cosine-similarity search over the
+  resulting vectors, no pretrained model required.
+- **Hybrid search / reranking** (retrieval-augmented generation):
+  `src/chunkwitness/retrievers/hybrid.py`, `HybridRetriever` — fuses the
+  lexical BM25 ranking and the embedding cosine ranking with Reciprocal Rank
+  Fusion, combining two retrieval signals that live on incomparable score
+  scales.
 
-Embeddings and vector search (indexing, similarity, ANN, embedding
-evaluation) and LLM-as-judge evaluation are planned for later milestones and
-are not implemented yet; the retriever interface in
-`src/chunkwitness/retrievers/base.py` is written so an embedding-based
-retriever can be added without changing the eval harness itself.
+LLM-as-judge evaluation is planned for a later milestone and is not
+implemented yet; the retriever interface in
+`src/chunkwitness/retrievers/base.py` is written so any retriever satisfying
+`index`/`retrieve` — lexical, embedding, hybrid, or otherwise — plugs into
+the same eval harness and CLI unchanged.
