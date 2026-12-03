@@ -3,6 +3,25 @@ import json
 from chunkwitness.cli import main
 
 
+def test_cli_eval_writes_html_report(tmp_path, capsys):
+    html_path = tmp_path / "report.html"
+    exit_code = main([
+        "eval",
+        "--corpus", "fixtures/corpus.json",
+        "--golden", "fixtures/golden.json",
+        "--retriever", "bm25",
+        "--k", "3",
+        "--chunk-size", "15",
+        "--chunk-overlap", "3",
+        "--html", str(html_path),
+    ])
+    assert exit_code == 0
+    contents = html_path.read_text(encoding="utf-8")
+    assert "<!DOCTYPE html>" in contents
+    assert "q-reset-password" in contents
+    assert f"wrote HTML report to {html_path}" in capsys.readouterr().err
+
+
 def test_cli_eval_json_output_on_fixture(capsys):
     exit_code = main([
         "eval",

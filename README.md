@@ -7,8 +7,8 @@ which gold chunk was missed on each query and where it actually ranked.
 
 This is an early milestone: the golden-set format, a from-scratch chunker,
 a from-scratch BM25 retriever, a from-scratch hashing-based embedding
-retriever, and hybrid rank fusion of the two are implemented and run end to
-end on a fixture corpus. The HTML report is not built yet.
+retriever, hybrid rank fusion of the two, and an HTML miss report are
+implemented and run end to end on a fixture corpus.
 
 ## Install
 
@@ -42,6 +42,13 @@ recall@k / MRR / nDCG@k, plus any gold chunk that fell outside the top `k`
 (and the rank it actually landed at, or "not retrieved at all").
 
 Add `--json` to get the same report as structured JSON instead of text.
+
+Add `--html report.html` to also write a self-contained HTML report (no
+external assets, nothing fetched over the network) to that path. For every
+query it shows the ranked list of chunks the retriever actually returned,
+highlighting every gold chunk by its relevance grade, and for any gold chunk
+that fell outside the top `k` it shows a miss-rank diagnostic: the rank it
+actually landed at, or that it was never retrieved at all.
 
 ### Retrievers
 
@@ -141,6 +148,12 @@ its test suite passes; nothing here is hand-verified beyond that gate.
   lexical BM25 ranking and the embedding cosine ranking with Reciprocal Rank
   Fusion, combining two retrieval signals that live on incomparable score
   scales.
+- **Eval harness reporting** (LLM evaluation): `src/chunkwitness/report.py`,
+  `render_html_report` — turns an `EvalReport` into a self-contained HTML
+  page with the per-query ranked list (gold chunks highlighted by relevance
+  grade) and a miss-rank diagnostic for every gold chunk that fell outside
+  `k`, so a regression is traceable to the exact query and rank it happened
+  at, not just an aggregate score drop.
 
 LLM-as-judge evaluation is planned for a later milestone and is not
 implemented yet; the retriever interface in

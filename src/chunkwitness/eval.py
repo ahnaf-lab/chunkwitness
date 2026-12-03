@@ -29,6 +29,7 @@ class QueryResult:
     mrr: float
     ndcg_at_k: float
     missed: list[MissedChunk]
+    gold_grades: dict[str, int]
 
 
 @dataclass(frozen=True)
@@ -92,6 +93,7 @@ def run_eval(
                 mrr=mrr(gold_ids, ranked_ids),
                 ndcg_at_k=ndcg_at_k(grades, ranked_ids, k),
                 missed=missed,
+                gold_grades=grades,
             )
         )
 

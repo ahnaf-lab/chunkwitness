@@ -8,6 +8,7 @@ from .chunking import chunk_documents
 from .corpus import load_documents
 from .eval import EvalReport, run_eval
 from .golden import load_golden_set
+from .report import render_html_report
 from .retrievers.bm25 import BM25Retriever
 from .retrievers.embedding import EmbeddingRetriever
 from .retrievers.hybrid import HybridRetriever
@@ -58,6 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="reciprocal rank fusion smoothing constant for the hybrid retriever",
     )
     eval_parser.add_argument("--json", action="store_true", help="emit JSON instead of a text report")
+    eval_parser.add_argument(
+        "--html", metavar="PATH",
+        help="write a self-contained HTML miss report to PATH, in addition to the text/JSON report",
+    )
     return parser
 
 
@@ -111,6 +116,12 @@ def run_eval_command(args: argparse.Namespace) -> int:
         print(json.dumps(_report_to_dict(report), indent=2))
     else:
         _print_text_report(report)
+
+    if args.html:
+        with open(args.html, "w", encoding="utf-8") as f:
+            f.write(render_html_report(report, chunks))
+        print(f"wrote HTML report to {args.html}", file=sys.stderr)
+
     return 0
 
 
