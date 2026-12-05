@@ -9,9 +9,11 @@ from .corpus import load_documents
 from .eval import EvalReport, run_eval
 from .golden import load_golden_set
 from .report import render_html_report
+from .retrievers.adapter import FunctionEmbeddingRetriever
 from .retrievers.bm25 import BM25Retriever
 from .retrievers.embedding import EmbeddingRetriever
 from .retrievers.hybrid import HybridRetriever
+from .retrievers.plugin import load_embedding_fn, load_retriever
 
 
 def _build_bm25(args: argparse.Namespace):
@@ -29,10 +31,25 @@ def _build_hybrid(args: argparse.Namespace):
     )
 
 
+def _build_plugin(args: argparse.Namespace):
+    if not args.retriever_plugin:
+        raise ValueError("--retriever plugin requires --retriever-plugin MODULE_OR_PATH:ATTR")
+    return load_retriever(args.retriever_plugin)
+
+
+def _build_embedding_fn(args: argparse.Namespace):
+    if not args.embedding_fn:
+        raise ValueError("--retriever embedding-fn requires --embedding-fn MODULE_OR_PATH:ATTR")
+    embed_fn = load_embedding_fn(args.embedding_fn)
+    return FunctionEmbeddingRetriever(embed_fn)
+
+
 RETRIEVER_FACTORIES = {
     "bm25": _build_bm25,
     "embedding": _build_embedding,
     "hybrid": _build_hybrid,
+    "plugin": _build_plugin,
+    "embedding-fn": _build_embedding_fn,
 }
 
 
@@ -57,6 +74,22 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser.add_argument(
         "--rrf-k", type=int, default=60,
         help="reciprocal rank fusion smoothing constant for the hybrid retriever",
+    )
+    eval_parser.add_argument(
+        "--retriever-plugin", metavar="SPEC",
+        help=(
+            "for --retriever plugin: load a user-supplied retriever from "
+            "'module.path:attr' or '/path/to/file.py:attr', where attr is a "
+            "retriever instance or a zero-argument factory returning one"
+        ),
+    )
+    eval_parser.add_argument(
+        "--embedding-fn", metavar="SPEC",
+        help=(
+            "for --retriever embedding-fn: load a user-supplied "
+            "embed(text) -> vector function from 'module.path:attr' or "
+            "'/path/to/file.py:attr', ranked by cosine similarity"
+        ),
     )
     eval_parser.add_argument("--json", action="store_true", help="emit JSON instead of a text report")
     eval_parser.add_argument(

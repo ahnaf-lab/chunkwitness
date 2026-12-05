@@ -7,8 +7,9 @@ which gold chunk was missed on each query and where it actually ranked.
 
 This is an early milestone: the golden-set format, a from-scratch chunker,
 a from-scratch BM25 retriever, a from-scratch hashing-based embedding
-retriever, hybrid rank fusion of the two, and an HTML miss report are
-implemented and run end to end on a fixture corpus.
+retriever, hybrid rank fusion of the two, a pluggable retriever/embedding
+adapter hook, and an HTML miss report are implemented and run end to end on
+a fixture corpus.
 
 ## Install
 
@@ -52,7 +53,8 @@ actually landed at, or that it was never retrieved at all.
 
 ### Retrievers
 
-`--retriever` selects one of three from-scratch implementations:
+`--retriever` selects one of three from-scratch implementations, or one of
+two adapter hooks for user-supplied code (see the next section):
 
 - `bm25` (default) — lexical Okapi BM25, in `src/chunkwitness/retrievers/bm25.py`.
 - `embedding` — a hashing-based embedding cosine retriever, in
@@ -70,6 +72,44 @@ actually landed at, or that it was never retrieved at all.
 chunkwitness eval --corpus fixtures/corpus.json --golden fixtures/golden.json \
   --retriever hybrid --k 3 --chunk-size 15 --chunk-overlap 3 --embedding-dim 256
 ```
+
+### Plugging in your own retriever or embedding function
+
+Two more `--retriever` choices load user code at runtime instead of one of
+the three built-ins, so you can evaluate a real embedding model or a custom
+retrieval strategy against the same golden set and metrics without touching
+this package:
+
+- `plugin` — loads a complete custom retriever via `--retriever-plugin
+  SPEC`. `SPEC` is `module.path:attr` (a dotted, importable module) or
+  `/path/to/file.py:attr` (a standalone script, loaded without installing
+  it). `attr` may be a retriever class, a zero-argument factory function, or
+  an already-built instance — anything that ends up exposing `index(chunks)`
+  and `retrieve(query, k)` (see `src/chunkwitness/retrievers/base.py`).
+- `embedding-fn` — loads a single `embed(text) -> vector` function via
+  `--embedding-fn SPEC` (same `module.path:attr` / file-path syntax) and
+  wraps it with `FunctionEmbeddingRetriever`
+  (`src/chunkwitness/retrievers/adapter.py`), which handles normalization,
+  cosine-similarity ranking, and the `k` cutoff so a plugin only has to
+  supply the vectors.
+
+```sh
+chunkwitness eval --corpus fixtures/corpus.json --golden fixtures/golden.json \
+  --retriever plugin \
+  --retriever-plugin fixtures/plugins/custom_retriever.py:build_retriever \
+  --k 3 --chunk-size 15 --chunk-overlap 3
+
+chunkwitness eval --corpus fixtures/corpus.json --golden fixtures/golden.json \
+  --retriever embedding-fn \
+  --embedding-fn fixtures/plugins/custom_embedding.py:embed \
+  --k 3 --chunk-size 15 --chunk-overlap 3
+```
+
+`fixtures/plugins/custom_retriever.py` and `fixtures/plugins/custom_embedding.py`
+are minimal worked examples of each plugin shape. The loader
+(`src/chunkwitness/retrievers/plugin.py`) only ever imports a module or
+executes a `.py` file you named on the command line — it never calls
+`eval`/`exec` on data from the corpus, golden set, or query text.
 
 ### Corpus format
 
@@ -155,8 +195,21 @@ its test suite passes; nothing here is hand-verified beyond that gate.
   `k`, so a regression is traceable to the exact query and rank it happened
   at, not just an aggregate score drop.
 
+- **Embedding evaluation / pluggable retrieval** (embeddings and vector
+  search): `src/chunkwitness/retrievers/plugin.py`, `load_retriever` and
+  `load_embedding_fn`, together with the adapter in
+  `src/chunkwitness/retrievers/adapter.py`,
+  `FunctionEmbeddingRetriever` — an adapter hook that loads a user-supplied
+  retriever class/factory/instance, or a plain `embed(text) -> vector`
+  function, from a dotted module path or a standalone `.py` file named on
+  the command line (`--retriever-plugin` / `--embedding-fn`), so a real
+  embedding model can be evaluated with the same golden set and metrics
+  without editing this package. `tests/test_plugin.py` and
+  `tests/test_adapter.py` exercise both the loader's success and error paths
+  against the worked examples in `fixtures/plugins/`.
+
 LLM-as-judge evaluation is planned for a later milestone and is not
 implemented yet; the retriever interface in
 `src/chunkwitness/retrievers/base.py` is written so any retriever satisfying
-`index`/`retrieve` — lexical, embedding, hybrid, or otherwise — plugs into
-the same eval harness and CLI unchanged.
+`index`/`retrieve` — lexical, embedding, hybrid, user-plugged, or
+otherwise — plugs into the same eval harness and CLI unchanged.

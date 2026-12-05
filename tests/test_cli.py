@@ -74,6 +74,54 @@ def test_cli_eval_hybrid_retriever_on_fixture(capsys):
     assert len(payload["queries"]) == 5
 
 
+def test_cli_eval_retriever_plugin_from_file(capsys):
+    exit_code = main([
+        "eval",
+        "--corpus", "fixtures/corpus.json",
+        "--golden", "fixtures/golden.json",
+        "--retriever", "plugin",
+        "--retriever-plugin", "fixtures/plugins/custom_retriever.py:build_retriever",
+        "--k", "3",
+        "--chunk-size", "15",
+        "--chunk-overlap", "3",
+        "--json",
+    ])
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["retriever"] == "plugin"
+    assert len(payload["queries"]) == 5
+
+
+def test_cli_eval_embedding_fn_plugin_from_file(capsys):
+    exit_code = main([
+        "eval",
+        "--corpus", "fixtures/corpus.json",
+        "--golden", "fixtures/golden.json",
+        "--retriever", "embedding-fn",
+        "--embedding-fn", "fixtures/plugins/custom_embedding.py:embed",
+        "--k", "3",
+        "--chunk-size", "15",
+        "--chunk-overlap", "3",
+        "--json",
+    ])
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["retriever"] == "embedding-fn"
+    assert len(payload["queries"]) == 5
+
+
+def test_cli_eval_plugin_retriever_without_spec_reports_error(capsys):
+    exit_code = main([
+        "eval",
+        "--corpus", "fixtures/corpus.json",
+        "--golden", "fixtures/golden.json",
+        "--retriever", "plugin",
+        "--k", "3",
+    ])
+    assert exit_code == 1
+    assert "error:" in capsys.readouterr().err
+
+
 def test_cli_eval_missing_corpus_file_reports_error(capsys):
     exit_code = main([
         "eval",
