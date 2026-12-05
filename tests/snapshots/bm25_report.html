@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>chunkwitness report: bm25</title>
+<style>
+body { font-family: -apple-system, Helvetica, Arial, sans-serif; margin: 2rem; color: #1a1a1a; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.1rem; margin-top: 2rem; }
+h3 { font-size: 0.95rem; margin-top: 1rem; }
+table { border-collapse: collapse; margin: 0.5rem 0; width: 100%; }
+th, td { border: 1px solid #ccc; padding: 0.35rem 0.6rem; text-align: left; font-size: 0.9rem; }
+table.aggregate { max-width: 32rem; }
+tr.gold { background: #e4f6e0; }
+tr.gold td.rank { font-weight: bold; }
+.grade { color: #2a7a2a; font-weight: bold; }
+.missed { background: #fdeceb; border: 1px solid #e7b3ad; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.4rem 0; }
+.missed .rank { font-weight: bold; }
+.metrics { color: #555; font-size: 0.9rem; }
+.query-text { font-style: italic; }
+
+</style>
+</head>
+<body>
+<h1>chunkwitness report</h1>
+<p class="summary">
+  retriever=<strong>bm25</strong> k=<strong>3</strong>
+  queries=<strong>5</strong>
+</p>
+<table class="aggregate">
+  <tr><th>mean recall@3</th><th>mean MRR</th><th>mean nDCG@3</th></tr>
+  <tr><td>0.900</td><td>1.000</td><td>0.952</td></tr>
+</table>
+
+<section class="query">
+  <h2>[q-reset-password] <span class="query-text">How do I reset my forgotten password?</span></h2>
+  <p class="metrics">recall@k=1.000 mrr=1.000 ndcg@k=1.000</p>
+  <table class="ranked">
+    <tr><th>rank</th><th>chunk id</th><th>text</th><th>gold grade</th></tr>
+    <tr class="gold"><td class="rank">1</td><td>doc-auth#0</td><td>To reset your password open the account settings page and click forgot password. We will</td><td><span class="grade">2</span></td></tr>
+    <tr class="gold"><td class="rank">2</td><td>doc-auth#1</td><td>password. We will email you a reset link that expires after one hour. If the</td><td><span class="grade">1</span></td></tr>
+    <tr><td class="rank">3</td><td>doc-auth#2</td><td>hour. If the reset link has expired you must request a brand new one from</td><td></td></tr>
+  </table>
+  <h3>Missed gold chunks</h3>
+  <p class="metrics">no missed gold chunks</p>
+</section>
+
+
+<section class="query">
+  <h2>[q-refund-timing] <span class="query-text">when are refunds issued for subscriptions</span></h2>
+  <p class="metrics">recall@k=1.000 mrr=1.000 ndcg@k=1.000</p>
+  <table class="ranked">
+    <tr><th>rank</th><th>chunk id</th><th>text</th><th>gold grade</th></tr>
+    <tr class="gold"><td class="rank">1</td><td>doc-billing#0</td><td>Refunds for annual subscriptions are issued within fourteen business days of the cancellation request. Monthly</td><td><span class="grade">2</span></td></tr>
+    <tr><td class="rank">2</td><td>doc-billing#1</td><td>cancellation request. Monthly subscriptions can be cancelled at any time from the billing tab and</td><td></td></tr>
+    <tr><td class="rank">3</td><td>doc-billing#2</td><td>billing tab and the remaining days are not refunded. Invoices are generated automatically on the</td><td></td></tr>
+  </table>
+  <h3>Missed gold chunks</h3>
+  <p class="metrics">no missed gold chunks</p>
+</section>
+
+
+<section class="query">
+  <h2>[q-rate-limit] <span class="query-text">what happens if I exceed the API rate limit</span></h2>
+  <p class="metrics">recall@k=1.000 mrr=1.000 ndcg@k=1.000</p>
+  <table class="ranked">
+    <tr><th>rank</th><th>chunk id</th><th>text</th><th>gold grade</th></tr>
+    <tr class="gold"><td class="rank">1</td><td>doc-api#0</td><td>The public API enforces a rate limit of sixty requests per minute per access token.</td><td><span class="grade">2</span></td></tr>
+    <tr class="gold"><td class="rank">2</td><td>doc-api#4</td><td>a temporary suspension of the token. Rate limit headers showing remaining quota are included on</td><td><span class="grade">1</span></td></tr>
+    <tr><td class="rank">3</td><td>doc-auth#1</td><td>password. We will email you a reset link that expires after one hour. If the</td><td></td></tr>
+  </table>
+  <h3>Missed gold chunks</h3>
+  <p class="metrics">no missed gold chunks</p>
+</section>
+
+
+<section class="query">
+  <h2>[q-lost-phone] <span class="query-text">how do I regain account access if I lost my phone</span></h2>
+  <p class="metrics">recall@k=0.500 mrr=1.000 ndcg@k=0.760</p>
+  <table class="ranked">
+    <tr><th>rank</th><th>chunk id</th><th>text</th><th>gold grade</th></tr>
+    <tr class="gold"><td class="rank">1</td><td>doc-auth#5</td><td>Lost access to your phone requires contacting support to regain entry into your account.</td><td><span class="grade">2</span></td></tr>
+    <tr><td class="rank">2</td><td>doc-auth#4</td><td>by text message to the phone number on file for your account. Lost access to</td><td></td></tr>
+    <tr><td class="rank">3</td><td>doc-auth#1</td><td>password. We will email you a reset link that expires after one hour. If the</td><td></td></tr>
+  </table>
+  <h3>Missed gold chunks</h3>
+  <div class="missed">missed <strong>doc-auth#3</strong> (grade=1): not retrieved at all &mdash; "new one from the login screen. Two factor authentication codes are sent by text message"</div>
+</section>
+
+
+<section class="query">
+  <h2>[q-invoice-dispute] <span class="query-text">finance team invoice dispute</span></h2>
+  <p class="metrics">recall@k=1.000 mrr=1.000 ndcg@k=1.000</p>
+  <table class="ranked">
+    <tr><th>rank</th><th>chunk id</th><th>text</th><th>gold grade</th></tr>
+    <tr class="gold"><td class="rank">1</td><td>doc-billing#5</td><td>support with the invoice number included so the finance team can investigate the transaction.</td><td><span class="grade">1</span></td></tr>
+  </table>
+  <h3>Missed gold chunks</h3>
+  <p class="metrics">no missed gold chunks</p>
+</section>
+
+</body>
+</html>

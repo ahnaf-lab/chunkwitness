@@ -8,8 +8,9 @@ which gold chunk was missed on each query and where it actually ranked.
 This is an early milestone: the golden-set format, a from-scratch chunker,
 a from-scratch BM25 retriever, a from-scratch hashing-based embedding
 retriever, hybrid rank fusion of the two, a pluggable retriever/embedding
-adapter hook, and an HTML miss report are implemented and run end to end on
-a fixture corpus.
+adapter hook, an HTML miss report, and golden-file snapshot tests pinning
+that report's output are implemented and run end to end on a fixture
+corpus.
 
 ## Install
 
@@ -153,6 +154,23 @@ pip install pytest
 pytest
 ```
 
+### Snapshot tests
+
+`tests/test_snapshot.py` pins the rendered HTML report for the fixture
+corpus and golden set against checked-in golden files under
+`tests/snapshots/` (one for the `bm25` retriever, one for the `hybrid`
+retriever). Every retriever in this project is a pure, deterministic
+function of its input text — BM25 has no randomness, and the hashing
+embedding retriever hashes tokens instead of sampling them — so re-running
+the pipeline on the same fixtures always reproduces the exact same bytes.
+If a future change to chunking, a retriever, or the report template alters
+the output on purpose, regenerate the snapshots and review the diff before
+committing:
+
+```sh
+CHUNKWITNESS_UPDATE_SNAPSHOTS=1 pytest tests/test_snapshot.py
+```
+
 ## Status
 
 Built autonomously, one milestone at a time. Each milestone is only kept if
@@ -207,6 +225,12 @@ its test suite passes; nothing here is hand-verified beyond that gate.
   without editing this package. `tests/test_plugin.py` and
   `tests/test_adapter.py` exercise both the loader's success and error paths
   against the worked examples in `fixtures/plugins/`.
+
+- **Regression suites** (LLM evaluation): `tests/test_snapshot.py` — golden-file
+  tests that pin the full rendered HTML report (`render_html_report`) for a
+  fixed fixture corpus, golden set, and chunking/retriever configuration, so
+  any unintended change to chunking, a retriever's ranking, or the report
+  template is caught as a byte-for-byte diff instead of silently shipping.
 
 LLM-as-judge evaluation is planned for a later milestone and is not
 implemented yet; the retriever interface in
